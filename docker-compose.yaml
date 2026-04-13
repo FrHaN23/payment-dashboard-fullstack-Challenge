@@ -1,0 +1,24 @@
+name: payment-fullstack
+services:
+  frontend:
+    build: ./frontend
+    environment:
+      NUXT_PUBLIC_API_BASE: http://localhost:5050
+    ports:
+        - "3000:3000"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      HTTP_ADDR: :5050
+      OPENAPIYAML_LOCATION: /app/openapi.yaml
+      JWT_SECRET: your-very-secret
+      JWT_EXPIRED: 24h
+    ports:
+        - "5050:5050"
+
+networks:
+  payment-network:
+    driver: bridge
