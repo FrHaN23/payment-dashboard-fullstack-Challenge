@@ -23,7 +23,7 @@ A simple fullstack payment dashboard built with:
 - Dashboard with:
   - Payment table
   - Status filtering
-  - Summary widget (total, completed, failed)
+  - Summary widget (total, completed, processing,failed)
 
 ---
 
@@ -137,6 +137,31 @@ http://localhost:3000
 ```
 
 ---
+
+## Building the app
+If you need to build the project for a production environment without using Docker:
+
+### Backend (Binary Compilation)
+This creates a single executable file.
+```bash
+cd backend
+# For SQLite support, CGO must be enabled
+CGO_ENABLED=1 GOOS=linux go build -o payment-backend .
+
+# To run the production binary:
+./payment-backend
+```
+
+### Frontend (Nitro Deployment)
+Nuxt 4 builds a highly optimized Node.js server.
+```bash
+cd frontend
+pnpm build
+
+# The output is generated in the .output folder.
+# To run the production server:
+node .output/server/index.mjs
+```
 
 ## Access
 
