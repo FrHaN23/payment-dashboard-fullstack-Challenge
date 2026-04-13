@@ -1,64 +1,228 @@
-# Nuxt Dashboard Template
+# Payment Dashboard Fullstack Challenge
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+A simple fullstack payment dashboard built with:
 
-Get started with the Nuxt dashboard template with multiple pages, collapsible sidebar, keyboard shortcuts, light & dark mode, command palette and more, powered by [Nuxt UI](https://ui.nuxt.com).
+- **Backend**: Go (Chi, OpenAPI, SQLite)
+- **Frontend**: Nuxt 4 (NuxtUI, Typescript)
+- **Auth**: JWT
+- **API Spec**: OpenAPI 3 (oapi-codegen)
 
-- [Live demo](https://dashboard-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+---
 
-<a href="https://dashboard-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/dashboard-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/dashboard-light.png">
-    <img alt="Nuxt Dashboard Template" src="https://ui.nuxt.com/assets/templates/nuxt/dashboard-light.png">
-  </picture>
-</a>
+## Features
 
-> The dashboard template for Vue is on https://github.com/nuxt-ui-templates/dashboard-vue.
+### Backend
+- JWT Authentication (Login)
+- Payment listing
+- Filter by status
+- Sorting (`-created_at`, `amount`, etc.)
+- OpenAPI validation middleware
 
-## Quick Start
+### Frontend
+- Login page
+- Dashboard with:
+  - Payment table
+  - Status filtering
+  - Summary widget (total, completed, failed)
 
-```bash [Terminal]
-npm create nuxt@latest -- -t ui/dashboard
+---
+
+## Quick Setup & Run
+
+### Run with Docker
+
+To spin up the entire stack (Frontend + Backend + Database):
+   ```bash
+   git clone https://github.com/FrHaN23/payment-dashboard-fullstack-challenge
+
+   cd payment-dashboard-fullstack-challenge
+
+   docker compose up --build
+   ```
+---
+
+## step-by-step setup and guide
+
+This guide helps you run the project without Docker (manual setup for backend and frontend).
+
+
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Go (>= 1.25)
+- Node.js (>= 20)
+- pnpm or npm
+- SQLite (optional, bundled with Go driver)
+
+---
+
+#### Backend Setup (Go)
+
+##### 1. Navigate to backend
+
+```bash
+cd backend
 ```
 
-## Deploy your own
+#### 2. Install dependencies
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=dashboard&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fdashboard&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fdashboard-dark.png&demo-url=https%3A%2F%2Fdashboard-template.nuxt.dev%2F&demo-title=Nuxt%20Dashboard%20Template&demo-description=A%20dashboard%20template%20with%20multi-column%20layout%20for%20building%20sophisticated%20admin%20interfaces.)
+```bash
+go mod tidy
+```
 
-## Setup
+#### 3. Set environment variables
 
-Make sure to install the dependencies:
+Create `.env` file:
+
+```env
+HTTP_ADDR=:5050
+OPENAPIYAML_LOCATION=./openapi.yaml
+JWT_SECRET=your-very-secret
+JWT_EXPIRED=24h
+```
+
+#### 4. Run backend
+
+```bash
+go run main.go
+```
+
+Backend will run at:
+
+```
+http://localhost:5050
+```
+---
+
+#### Frontend Setup (Nuxt)
+
+##### 1. Installing pnpm
+Before starting, ensure you have pnpm installed. If you don't have it, you can enable it via Node's built-in manager:
+```bash
+corepack enable && corepack prepare pnpm@latest --activate
+```
+
+##### 1. Navigate to frontend
+
+```bash
+cd frontend
+```
+
+##### 2. Install dependencies
 
 ```bash
 pnpm install
 ```
 
-## Development Server
+##### 3. Set environment variable
 
-Start the development server on `http://localhost:3000`:
+Create `.env` file:
 
-```bash
-pnpm dev
+```env
+NUXT_PUBLIC_API_BASE=http://localhost:5050
 ```
 
-## Production
-
-Build the application for production:
+##### 4. Run frontend
 
 ```bash
-pnpm build
+npm run dev
 ```
 
-Locally preview production build:
+Frontend will run at:
 
-```bash
-pnpm preview
+```
+http://localhost:3000
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+---
 
-## Renovate integration
+## Access
 
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5050
+- Swagger: http://localhost:5050/swagger
+
+---
+
+## Authentication
+
+### Login
+
+POST /dashboard/v1/auth/login
+
+Body:
+{
+  "email": "cs@test.com",
+  "password": "password"
+}
+
+Use token:
+Authorization: Bearer <token>
+
+---
+
+## Payments API
+
+GET /dashboard/v1/payments
+
+Query:
+- sort=-created_at
+- status=completed
+- id=1
+
+---
+
+## Testing
+
+go test ./...
+
+---
+
+## Database
+
+- SQLite
+- Auto migration + seed (~100 payments) on startup
+
+---
+
+## Test Accounts
+
+- cs@test.com / password
+- operation@test.com / password
+
+---
+
+## Development Notes
+
+- CGO & SQLite: The backend is compiled with CGO_ENABLED=1 on an Alpine builder stage to support the go-sqlite3 driver.
+
+- Tested on Environment Variables
+   - Environment Variables (Frontend):
+      ```bash
+      NUXT_PUBLIC_API_BASE=http://localhost:5050 // used for base api
+      ```
+   - Enviroment Variables (Backend):
+      ```bash
+         # HTTP
+         HTTP_ADDR=:5000
+         OPENAPIYAML_LOCATION=../openapi.yaml
+
+         # JWT
+         JWT_SECRET=your-very-secret
+         JWT_EXPIRED=24h
+      ```
+### Common issues
+#### CORS Error
+- Make sure backend allows:
+```
+http://localhost:3000
+```
+
+#### API not reachable
+- Ensure backend is running on port 5050
+- Check frontend env points to correct URL
+
+#### Port already in use
+- Change port in `.env` or kill process
